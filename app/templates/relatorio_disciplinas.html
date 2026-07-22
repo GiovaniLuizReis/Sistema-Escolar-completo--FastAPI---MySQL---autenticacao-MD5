@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Diário de Disciplinas{% endblock %}
+{% block content %}
+<h2 class="mb-4">📘 Diário de Disciplinas</h2>
+
+{% for d in disciplinas %}
+<div class="card p-3 mb-4">
+    <h5 class="mb-1">{{ d.nome }}</h5>
+    <p class="text-muted mb-3">
+        Horário: {{ d.horario or "-" }} &nbsp;|&nbsp; Professor: {{ d.professor.nome }}
+    </p>
+    <table class="table table-sm table-bordered mb-0">
+        <thead>
+            <tr>
+                <th>Aluno</th>
+                <th class="text-center">Nota 1</th>
+                <th class="text-center">Nota 2</th>
+                <th class="text-center">Nota 3</th>
+                <th class="text-center">Nota 4</th>
+                <th class="text-center">Média</th>
+                <th class="text-center">Situação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in d.matriculas|sort(attribute='aluno.nome') %}
+            <tr>
+                <td>{{ m.aluno.nome }}</td>
+                <td class="text-center">{{ m.nota1 if m.nota1 is not none else "-" }}</td>
+                <td class="text-center">{{ m.nota2 if m.nota2 is not none else "-" }}</td>
+                <td class="text-center">{{ m.nota3 if m.nota3 is not none else "-" }}</td>
+                <td class="text-center">{{ m.nota4 if m.nota4 is not none else "-" }}</td>
+                <td class="text-center fw-semibold">{{ m.media if m.media is not none else "-" }}</td>
+                <td class="text-center">
+                    {% if m.situacao == "Aprovado" %}
+                        <span class="badge bg-success">Aprovado</span>
+                    {% elif m.situacao == "Reprovado" %}
+                        <span class="badge bg-danger">Reprovado</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Sem notas</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted">Nenhum aluno matriculado</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endfor %}
+{% endblock %}

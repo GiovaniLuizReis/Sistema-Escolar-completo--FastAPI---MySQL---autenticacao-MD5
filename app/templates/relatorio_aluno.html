@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Atestado de Matrícula{% endblock %}
+{% block content %}
+<h2 class="mb-4">📄 Atestado de Matrícula</h2>
+
+<div class="card p-3 mb-4">
+    <form method="get" action="/relatorios/alunos" class="row g-2 align-items-end">
+        <div class="col-md-8">
+            <label class="form-label">Selecione o aluno</label>
+            <select name="aluno_id" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Selecione --</option>
+                {% for a in alunos %}
+                <option value="{{ a.id }}" {% if aluno and aluno.id == a.id %}selected{% endif %}>{{ a.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">Emitir Atestado</button>
+        </div>
+    </form>
+</div>
+
+{% if aluno %}
+<div class="card p-4">
+    <h4>{{ aluno.nome }}</h4>
+    <p class="text-muted mb-4">
+        {{ aluno.rua }}, {{ aluno.numero }} — {{ aluno.bairro }}, {{ aluno.cidade }}/{{ aluno.estado }}
+        &nbsp;|&nbsp; Tel: {{ aluno.telefone }}
+    </p>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Disciplina</th>
+                <th>Professor</th>
+                <th>Horário</th>
+                <th class="text-center">N1</th>
+                <th class="text-center">N2</th>
+                <th class="text-center">N3</th>
+                <th class="text-center">N4</th>
+                <th class="text-center">Média</th>
+                <th class="text-center">Resultado Final</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in aluno.matriculas|sort(attribute='disciplina.nome') %}
+            <tr>
+                <td>{{ m.disciplina.nome }}</td>
+                <td>{{ m.disciplina.professor.nome }}</td>
+                <td>{{ m.disciplina.horario or "-" }}</td>
+                <td class="text-center">{{ m.nota1 if m.nota1 is not none else "-" }}</td>
+                <td class="text-center">{{ m.nota2 if m.nota2 is not none else "-" }}</td>
+                <td class="text-center">{{ m.nota3 if m.nota3 is not none else "-" }}</td>
+                <td class="text-center">{{ m.nota4 if m.nota4 is not none else "-" }}</td>
+                <td class="text-center fw-semibold">{{ m.media if m.media is not none else "-" }}</td>
+                <td class="text-center">
+                    {% if m.situacao == "Aprovado" %}
+                        <span class="badge bg-success">Aprovado</span>
+                    {% elif m.situacao == "Reprovado" %}
+                        <span class="badge bg-danger">Reprovado</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Sem notas</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted">Este aluno não possui matrículas</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="text-muted small mt-2">Este atestado confirma a matrícula do(a) aluno(a) nas disciplinas listadas acima.</p>
+</div>
+{% endif %}
+{% endblock %}
